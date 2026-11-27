@@ -2,234 +2,184 @@
 <html lang="ar" dir="rtl">
 <head>
   <meta charset="UTF-8">
-
-  <meta
-    name="viewport"
-    content="width=device-width, initial-scale=1.0"
-  >
-
-  <title>صيدليات الهمسة</title>
-
-  <meta
-    name="description"
-    content="صيدليات الهمسة - منتجات صيدلية وعناية شخصية"
-  >
-
-  <link
-    rel="stylesheet"
-    href="css/style.css"
-  >
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>صيدليات الهمسة | صحتك وراحتك أولويتنا</title>
+  <meta name="description" content="تسوقي منتجات صيدليات الهمسة من الأدوية والعناية الشخصية والفيتامينات، مع خدمة سريعة ودعم موثوق.">
+  <link rel="stylesheet" href="css/style.css">
 </head>
 
-<body>
-
-  <!-- =====================================================
-       HEADER
-  ====================================================== -->
-
+<body class="home-page">
   <header class="site-header">
+    <div class="topbar">
+      <div class="container topbar-inner">
+        <span data-i18n="topbarMessage">توصيل سريع وخدمة موثوقة من صيدليات الهمسة</span>
+        <a href="contact.html" data-i18n="topbarContact">يسعدنا تواصلك معنا</a>
+      </div>
+    </div>
 
     <div class="container header-inner">
-
-      <a href="index.html" class="logo">
-        صيدليات الهمسة
+      <a href="index.html" class="logo" aria-label="صيدليات الهمسة - الرئيسية">
+        <span class="logo-mark" aria-hidden="true">✚</span>
+        <span class="logo-copy">
+          <strong>صيدليات الهمسة</strong>
+          <small>EL-HAMSA PHARMACY</small>
+        </span>
       </a>
 
-      <div class="header-actions">
+      <div class="header-search-hint">
+        <span aria-hidden="true">⌕</span>
+        <span data-i18n="searchHint">ابحثي عن منتج أو دواء</span>
+      </div>
 
-        <select
-          id="language-select"
-          class="header-button language-select"
-          aria-label="اختيار اللغة"
-        >
+      <div class="header-actions">
+        <select id="language-select" class="header-button language-select" aria-label="اختيار اللغة">
           <option value="ar">العربية</option>
           <option value="en">English</option>
         </select>
 
-        <button
-          type="button"
-          id="search-button"
-          class="header-button"
-        >
-          🔍 <span data-i18n="search">البحث</span>
+        <button type="button" id="search-button" class="header-button search-toggle">
+          <span aria-hidden="true">⌕</span>
+          <span data-i18n="search">البحث</span>
         </button>
 
-        <button
-          type="button"
-          id="cart-button"
-          class="header-button"
-        >
-          🛒 <span data-i18n="cart">السلة</span>
+        <button type="button" id="cart-button" class="header-button cart-toggle">
+          <span aria-hidden="true">🛒</span>
+          <span data-i18n="cart">السلة</span>
           <span id="cart-count">0</span>
         </button>
 
-        <button
-          type="button"
-          id="account-button"
-          class="header-button"
-        >
-          👤 <span data-i18n="account">حسابي</span>
+        <button type="button" id="account-button" class="header-button account-toggle">
+          <span aria-hidden="true">♙</span>
+          <span data-i18n="account">حسابي</span>
         </button>
-
-        <a
-          href="insurance.html"
-          class="header-button"
-        >
-          🛡️ <span data-i18n="insurance">التأمين</span>
-        </a>
-
-        <a
-          href="contact.html"
-          class="header-button"
-        >
-          💬 <span data-i18n="contact">تواصل معنا</span>
-        </a>
-
       </div>
-
     </div>
 
+    <nav class="main-nav" aria-label="التنقل الرئيسي">
+      <div class="container main-nav-inner">
+        <a class="nav-link nav-link-active" href="index.html" data-i18n="home">الرئيسية</a>
+        <a class="nav-link" href="#categories" data-i18n="categories">التصنيفات</a>
+        <a class="nav-link" href="#products" data-i18n="products">المنتجات</a>
+        <a class="nav-link" href="insurance.html" data-i18n="insurance">التأمين</a>
+        <a class="nav-link" href="contact.html" data-i18n="contact">تواصل معنا</a>
+      </div>
+    </nav>
   </header>
 
-
-  <!-- =====================================================
-       SEARCH
-  ====================================================== -->
-
-  <section
-    id="search-section"
-    class="search-section"
-    hidden
-  >
-
+  <section id="search-section" class="search-section" hidden>
     <div class="container">
-
+      <label class="sr-only" for="search-input" data-i18n="search">البحث</label>
       <input
         type="search"
         id="search-input"
-        placeholder="ابحث عن اسم المنتج أو الكود..."
+        placeholder="ابحثي عن اسم المنتج أو الكود..."
         data-i18n-placeholder="searchPlaceholder"
         autocomplete="off"
       >
-
     </div>
-
   </section>
 
-
-  <!-- =====================================================
-       HERO
-  ====================================================== -->
-
   <main>
-
     <section class="hero">
-
-      <div class="container">
-
-        <h1>
-          <span data-i18n="welcome">أهلًا بكم في صيدليات الهمسة</span>
-        </h1>
-
-        <p>
-          <span data-i18n="priority">صحتك وراحتك أولويتنا</span>
-        </p>
-
+      <div class="container hero-inner">
+        <div class="hero-copy">
+          <span class="hero-eyebrow" data-i18n="heroEyebrow">رعايتك الصحية تبدأ من هنا</span>
+          <h1 data-i18n="welcome">أهلًا بكم في صيدليات الهمسة</h1>
+          <p data-i18n="priority">صحتك وراحتك أولويتنا</p>
+          <div class="hero-actions">
+            <a class="hero-button hero-button-primary" href="#products" data-i18n="shopNow">تسوقي الآن</a>
+            <a class="hero-button hero-button-secondary" href="insurance.html" data-i18n="insurance">التأمين</a>
+          </div>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="hero-orbit hero-orbit-one"></div>
+          <div class="hero-orbit hero-orbit-two"></div>
+          <div class="hero-cross">✚</div>
+          <div class="hero-pill"><span></span></div>
+          <div class="hero-spark hero-spark-one">✦</div>
+          <div class="hero-spark hero-spark-two">✦</div>
+        </div>
       </div>
-
     </section>
 
+    <section class="service-strip container" aria-label="مميزات صيدليات الهمسة">
+      <article class="service-item">
+        <span class="service-icon" aria-hidden="true">♧</span>
+        <div><h2 data-i18n="serviceCareTitle">رعاية تثقين بها</h2><p data-i18n="serviceCareText">اختيارات لراحتك وصحتك</p></div>
+      </article>
+      <article class="service-item">
+        <span class="service-icon" aria-hidden="true">➜</span>
+        <div><h2 data-i18n="serviceDeliveryTitle">توصيل سريع</h2><p data-i18n="serviceDeliveryText">لخدمتك أينما كنتِ</p></div>
+      </article>
+      <article class="service-item">
+        <span class="service-icon" aria-hidden="true">♡</span>
+        <div><h2 data-i18n="serviceSupportTitle">دعم ومساعدة</h2><p data-i18n="serviceSupportText">فريقنا هنا لمساعدتك</p></div>
+      </article>
+      <article class="service-item">
+        <span class="service-icon" aria-hidden="true">✚</span>
+        <div><h2 data-i18n="serviceVarietyTitle">كل احتياجاتك</h2><p data-i18n="serviceVarietyText">في مكان واحد</p></div>
+      </article>
+    </section>
 
-    <!-- ===================================================
-         CATEGORIES
-    ==================================================== -->
-
-    <section class="categories-section">
-
+    <section id="categories" class="categories-section home-section">
       <div class="container">
-
         <div class="section-title">
-
-          <h2>
-            <span data-i18n="categories">التصنيفات</span>
-          </h2>
-
+          <div>
+            <span class="section-kicker" data-i18n="categoriesKicker">اختاري ما يناسبك</span>
+            <h2 data-i18n="categoriesHeading">تصفحي أقسامنا</h2>
+          </div>
+          <span class="section-accent" aria-hidden="true"></span>
         </div>
-
-        <div
-          id="categories-container"
-          class="categories-grid"
-        >
-          <p class="loading">
-            <span data-i18n="loadingCategories">جاري تحميل التصنيفات...</span>
-          </p>
+        <div id="categories-container" class="categories-grid">
+          <p class="loading"><span data-i18n="loadingCategories">جاري تحميل التصنيفات...</span></p>
         </div>
-
       </div>
-
     </section>
 
+    <section class="insurance-promo">
+      <div class="container insurance-promo-inner">
+        <span class="insurance-promo-icon" aria-hidden="true">✚</span>
+        <div>
+          <h2 data-i18n="insurancePromoTitle">احتياجاتك الصحية، بكل سهولة</h2>
+          <p data-i18n="insurancePromoText">تعرّفي على خدمات التأمين الصحي المتاحة لدينا.</p>
+        </div>
+        <a href="insurance.html" class="insurance-promo-link" data-i18n="learnMore">اعرفي المزيد</a>
+      </div>
+    </section>
 
-    <!-- ===================================================
-         PRODUCTS
-    ==================================================== -->
-
-    <section class="products-section">
-
+    <section id="products" class="products-section home-section">
       <div class="container">
-
         <div class="section-title">
-
-          <h2 id="products-title">
-            <span data-i18n="products">المنتجات</span>
-          </h2>
-
+          <div>
+            <span class="section-kicker" data-i18n="productsKicker">منتجات مختارة بعناية</span>
+            <h2 id="products-title"><span data-i18n="productsHeading">تسوقي منتجاتنا</span></h2>
+          </div>
+          <span class="section-accent" aria-hidden="true"></span>
         </div>
-
-        <div
-          id="products-container"
-          class="products-grid"
-        >
-          <p class="loading">
-            <span data-i18n="loadingProducts">جاري تحميل المنتجات...</span>
-          </p>
+        <div id="products-container" class="products-grid">
+          <p class="loading"><span data-i18n="loadingProducts">جاري تحميل المنتجات...</span></p>
         </div>
-
       </div>
-
     </section>
-
   </main>
 
-
-  <!-- =====================================================
-       FOOTER
-  ====================================================== -->
-
-  <footer class="site-footer">
-
-    <div class="container">
-
-      <p>
-        © <span id="current-year"></span>
-        صيدليات الهمسة
-      </p>
-
+  <footer class="site-footer home-footer">
+    <div class="container footer-inner">
+      <a href="index.html" class="footer-brand">
+        <span class="footer-brand-mark" aria-hidden="true">✚</span>
+        <span><strong>صيدليات الهمسة</strong><small>EL-HAMSA PHARMACY</small></span>
+      </a>
+      <p class="footer-message" data-i18n="footerMessage">صحتك وراحتك أولويتنا. نحن هنا لخدمتك.</p>
+      <a class="footer-contact" href="https://wa.me/201142187658" target="_blank" rel="noopener noreferrer">
+        <span aria-hidden="true">☏</span>
+        <span dir="ltr">01142187658</span>
+      </a>
+      <p class="footer-copy">© <span id="current-year"></span> <span data-i18n="copyright">صيدليات الهمسة - جميع الحقوق محفوظة</span></p>
     </div>
-
   </footer>
 
-
-  <!-- =====================================================
-       SUPABASE
-  ====================================================== -->
-
-  <script
-    src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"
-  ></script>
-
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
   <script src="js/supabase-config.js"></script>
-
   <script src="js/i18n.js"></script>
   <script src="js/app.js"></script>
   <script src="js/cart.js"></script>
