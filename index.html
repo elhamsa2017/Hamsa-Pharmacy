@@ -26,21 +26,22 @@
         </span>
       </a>
 
-      <div class="header-search-hint">
+      <button
+        type="button"
+        id="search-button"
+        class="header-search-hint"
+        data-i18n-aria-label="searchHint"
+        aria-label="ابحثي عن منتج أو دواء"
+      >
         <span aria-hidden="true">⌕</span>
         <span data-i18n="searchHint">ابحثي عن منتج أو دواء</span>
-      </div>
+      </button>
 
       <div class="header-actions">
         <select id="language-select" class="header-button language-select" aria-label="اختيار اللغة">
           <option value="ar">العربية</option>
           <option value="en">English</option>
         </select>
-
-        <button type="button" id="search-button" class="header-button search-toggle">
-          <span aria-hidden="true">⌕</span>
-          <span data-i18n="search">البحث</span>
-        </button>
 
         <button type="button" id="cart-button" class="header-button cart-toggle">
           <span aria-hidden="true">🛒</span>
@@ -68,16 +69,84 @@
 
   <section id="search-section" class="search-section" hidden>
     <div class="container">
-      <label class="sr-only" for="search-input" data-i18n="search">البحث</label>
-      <input
-        type="search"
-        id="search-input"
-        placeholder="ابحثي عن اسم المنتج أو الكود..."
-        data-i18n-placeholder="searchPlaceholder"
-        autocomplete="off"
-      >
+      <div class="search-box">
+        <label class="sr-only" for="search-input" data-i18n="search">البحث</label>
+        <input
+          type="search"
+          id="search-input"
+          role="combobox"
+          aria-autocomplete="list"
+          aria-controls="search-results"
+          aria-expanded="false"
+          placeholder="ابحثي عن اسم المنتج أو الكود..."
+          data-i18n-placeholder="searchPlaceholder"
+          autocomplete="off"
+        >
+        <div id="search-results" class="search-results" role="listbox" hidden></div>
+      </div>
     </div>
   </section>
+
+  <div id="product-details-modal" class="product-details-modal" hidden>
+    <button
+      type="button"
+      class="product-details-backdrop"
+      data-product-details-close
+      data-i18n-aria-label="closeProductDetails"
+      aria-label="إغلاق تفاصيل الصنف"
+    ></button>
+    <section
+      class="product-details-dialog"
+      role="dialog"
+      aria-modal="true"
+      aria-labelledby="product-details-name"
+      aria-describedby="product-details-description"
+    >
+      <button
+        type="button"
+        class="product-details-close"
+        data-product-details-close
+        data-i18n-aria-label="closeProductDetails"
+        aria-label="إغلاق تفاصيل الصنف"
+      >×</button>
+      <div class="product-details-image-wrap">
+        <img id="product-details-image" class="product-details-image" alt="" hidden>
+        <div id="product-details-placeholder" class="product-details-placeholder" aria-hidden="true">💊</div>
+      </div>
+      <div class="product-details-content">
+        <span class="product-details-kicker" data-i18n="productDetails">تفاصيل الصنف</span>
+        <h2 id="product-details-name"></h2>
+        <p id="product-details-description" class="product-details-description"></p>
+        <dl class="product-details-meta">
+          <div>
+            <dt data-i18n="productCode">كود الصنف</dt>
+            <dd id="product-details-code"></dd>
+          </div>
+          <div>
+            <dt data-i18n="category">التصنيف</dt>
+            <dd id="product-details-category"></dd>
+          </div>
+          <div>
+            <dt data-i18n="availability">التوفر</dt>
+            <dd id="product-details-stock"></dd>
+          </div>
+        </dl>
+        <div class="product-details-price-row">
+          <strong id="product-details-price"></strong>
+          <del id="product-details-old-price" hidden></del>
+        </div>
+        <button
+          type="button"
+          id="product-details-add-cart"
+          class="add-cart-btn product-details-add-cart"
+          data-quantity="1"
+        >
+          <span aria-hidden="true">🛒</span>
+          <span id="product-details-add-label" data-i18n="addToCart">إضافة للسلة</span>
+        </button>
+      </div>
+    </section>
+  </div>
 
   <main>
     <section class="hero">

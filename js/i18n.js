@@ -35,6 +35,17 @@ const I18n = {
       categoryProductsIntro: 'منتجات هذا التصنيف',
       backToStore: 'العودة إلى المتجر',
       searchPlaceholder: 'ابحث عن اسم المنتج أو الكود...',
+      searchingProducts: 'جاري تحميل الأصناف للبحث...',
+      searchProductsError: 'تعذر تحميل الأصناف. يرجى المحاولة لاحقًا.',
+      noSearchResults: 'لا توجد أصناف مطابقة',
+      searchMoreResults: 'اكتبي المزيد لتصفية النتائج ({shown} من {total})',
+      productDetails: 'تفاصيل الصنف',
+      closeProductDetails: 'إغلاق تفاصيل الصنف',
+      productCode: 'كود الصنف',
+      category: 'التصنيف',
+      availability: 'التوفر',
+      product: 'الصنف',
+      noProductDescription: 'لا توجد تفاصيل إضافية لهذا الصنف.',
       welcome: 'أهلًا بكم في صيدليات الهمسة',
       priority: 'صحتك وراحتك أولويتنا',
       categories: 'التصنيفات',
@@ -106,6 +117,17 @@ const I18n = {
       categoryProductsIntro: 'Products in this category',
       backToStore: 'Back to store',
       searchPlaceholder: 'Search by product name or code...',
+      searchingProducts: 'Loading products for search...',
+      searchProductsError: 'Could not load products. Please try again later.',
+      noSearchResults: 'No matching products found',
+      searchMoreResults: 'Type more to narrow results ({shown} of {total})',
+      productDetails: 'Product details',
+      closeProductDetails: 'Close product details',
+      productCode: 'Product code',
+      category: 'Category',
+      availability: 'Availability',
+      product: 'Product',
+      noProductDescription: 'No additional details are available for this product.',
       welcome: 'Welcome to Hamsa Pharmacies',
       priority: 'Your health and comfort are our priority',
       categories: 'Categories',
@@ -162,6 +184,10 @@ const I18n = {
 
     document.querySelectorAll('[data-i18n-placeholder]').forEach(element => {
       element.placeholder = this.t(element.dataset.i18nPlaceholder);
+    });
+
+    document.querySelectorAll('[data-i18n-aria-label]').forEach(element => {
+      element.setAttribute('aria-label', this.t(element.dataset.i18nAriaLabel));
     });
 
     const selector = document.getElementById('language-select');

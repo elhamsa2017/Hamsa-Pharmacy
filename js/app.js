@@ -6,6 +6,8 @@
 const App = {
 
   products: [],
+  productsLoaded: false,
+  productsLoadError: false,
   categories: [],
   cart: [],
   imagesBySku: {},
@@ -29,16 +31,23 @@ const App = {
         ? this.getProductsForCategory(categoryId, category)
         : this.products;
       this.renderProducts(products);
+      const searchInput = document.getElementById('search-input');
+      if (searchInput?.value.trim()) this.searchProducts(searchInput.value);
       if (typeof Cart !== 'undefined') Cart.render();
     });
 
     await this.loadCategories();
     this.renderCategories();
-
-    if (!document.getElementById('products-container')) return;
-
     await this.loadProducts();
     await this.loadProductImages();
+
+    const searchInput = document.getElementById('search-input');
+    if (searchInput?.value.trim()) this.searchProducts(searchInput.value);
+
+    if (!document.getElementById('products-container')) {
+      console.log('✅ Hamsa Pharmacy ready');
+      return;
+    }
 
     const categoryId =
       new URLSearchParams(window.location.search).get('category_id');
@@ -141,7 +150,12 @@ const App = {
   async loadProducts() {
   const sb = this.getSupabase();
 
+  this.productsLoaded = false;
+  this.productsLoadError = false;
+
   if (!sb) {
+    this.productsLoaded = true;
+    this.productsLoadError = true;
     this.showError(
       'products-container',
       this.translate('databaseUnavailable', 'تعذر الاتصال بقاعدة البيانات')
@@ -196,15 +210,16 @@ const App = {
     }
 
     this.products = allProducts;
+    this.productsLoaded = true;
 
     console.log(
       '✅ All products loaded:',
       this.products.length
     );
 
-    console.table(this.products);
-
   } catch (error) {
+    this.productsLoaded = true;
+    this.productsLoadError = true;
 
     console.error(
       '❌ Products loading error:',
@@ -218,6 +233,9 @@ const App = {
         'حدث خطأ أثناء تحميل المنتجات'
       )
     );
+
+    const searchInput = document.getElementById('search-input');
+    if (searchInput?.value.trim()) this.searchProducts(searchInput.value);
   }
 },
 
@@ -452,6 +470,88 @@ const App = {
     this.productPreviewTrigger = null;
   },
 
+  openProductDetails(product) {
+    const modal = document.getElementById('product-details-modal');
+    if (!modal) return;
+
+    const image = document.getElementById('product-details-image');
+    const placeholder = document.getElementById('product-details-placeholder');
+    const hasImage = Boolean(product.image);
+    const stock = Number(product.stock) || 0;
+    const category = this.categories.find(item =>
+      String(item.id) === String(product.category)
+      || String(item.name) === String(product.category)
+    );
+
+    image.hidden = !hasImage;
+    placeholder.hidden = hasImage;
+    image.alt = product.name || '';
+    image.onerror = () => {
+      image.hidden = true;
+      placeholder.hidden = false;
+    };
+
+    if (hasImage) {
+      image.src = product.image;
+    } else {
+      image.removeAttribute('src');
+    }
+
+    document.getElementById('product-details-name').textContent =
+      product.name || this.translate('product', 'الصنف');
+    document.getElementById('product-details-description').textContent =
+      product.description || this.translate('noProductDescription', 'لا توجد تفاصيل إضافية لهذا الصنف.');
+    document.getElementById('product-details-code').textContent =
+      product.sku || product.id || '—';
+    document.getElementById('product-details-category').textContent =
+      category?.name || product.category || '—';
+    document.getElementById('product-details-stock').textContent =
+      stock > 0
+        ? this.translate('availableQuantity', 'الكمية المتوفرة: {stock}', { stock })
+        : this.translate('unavailable', 'غير متوفر');
+    document.getElementById('product-details-price').textContent =
+      `${(Number(product.price) || 0).toFixed(2)} ${this.translate('currency', 'ج.م')}`;
+
+    const oldPrice = document.getElementById('product-details-old-price');
+    const previousPrice = Number(product.old_price) || 0;
+    oldPrice.hidden = !product.is_offer || previousPrice <= Number(product.price);
+    oldPrice.textContent = oldPrice.hidden
+      ? ''
+      : `${previousPrice.toFixed(2)} ${this.translate('currency', 'ج.م')}`;
+
+    const addCartButton = document.getElementById('product-details-add-cart');
+    const remainingStock = this.getRemainingProductStock(product);
+    addCartButton.dataset.addToCart = String(product.id);
+    addCartButton.dataset.quantity = '1';
+    addCartButton.disabled = remainingStock <= 0;
+    document.getElementById('product-details-add-label').textContent =
+      remainingStock > 0
+        ? this.translate('addToCart', 'إضافة للسلة')
+        : this.translate('unavailable', 'غير متوفر');
+
+    modal.querySelectorAll('[data-i18n-aria-label]').forEach(element => {
+      element.setAttribute('aria-label', this.translate(element.dataset.i18nAriaLabel, 'إغلاق'));
+    });
+
+    modal.hidden = false;
+    document.body.classList.add('product-details-open');
+    modal.querySelector('.product-details-close').focus();
+  },
+
+  closeProductDetails() {
+    const modal = document.getElementById('product-details-modal');
+    if (!modal || modal.hidden) return;
+
+    modal.hidden = true;
+    document.body.classList.remove('product-details-open');
+
+    const input = document.getElementById('search-input');
+    if (input && !document.getElementById('search-section')?.hidden) {
+      input.focus();
+      if (input.value.trim()) this.searchProducts(input.value);
+    }
+  },
+
   refreshProductCards() {
     document.querySelectorAll('.product-card').forEach(card => {
       const product = this.products.find(item =>
@@ -463,6 +563,22 @@ const App = {
         actions.innerHTML = this.renderProductActions(product);
       }
     });
+
+    const addCartButton = document.getElementById('product-details-add-cart');
+    if (addCartButton) {
+      const product = this.products.find(item =>
+        String(item.id) === String(addCartButton.dataset.addToCart)
+      );
+
+      if (product) {
+        const remainingStock = this.getRemainingProductStock(product);
+        addCartButton.disabled = remainingStock <= 0;
+        document.getElementById('product-details-add-label').textContent =
+          remainingStock > 0
+            ? this.translate('addToCart', 'إضافة للسلة')
+            : this.translate('unavailable', 'غير متوفر');
+      }
+    }
   },
 
 renderProducts(products = this.products) {
@@ -626,6 +742,29 @@ renderProducts(products = this.products) {
   bindEvents() {
 
     document.addEventListener('click', event => {
+      const closeDetailsButton = event.target.closest('[data-product-details-close]');
+      if (closeDetailsButton) {
+        this.closeProductDetails();
+        return;
+      }
+
+      const resultButton = event.target.closest('[data-search-product-id]');
+      if (resultButton) {
+        const product = this.products.find(item =>
+          String(item.id) === String(resultButton.dataset.searchProductId)
+        );
+
+        if (product) this.openProductDetails(product);
+        this.hideSearchResults();
+        return;
+      }
+
+      if (!event.target.closest('.search-box')) {
+        this.hideSearchResults();
+      }
+    });
+
+    document.addEventListener('click', event => {
       const closeButton = event.target.closest('[data-product-preview-close]');
 
       if (closeButton) {
@@ -648,6 +787,8 @@ renderProducts(products = this.products) {
     document.addEventListener('keydown', event => {
       if (event.key === 'Escape') {
         this.closeProductPreview();
+        this.closeProductDetails();
+        this.hideSearchResults();
       }
     });
 
@@ -734,12 +875,11 @@ renderProducts(products = this.products) {
             !section.hidden;
 
           if (!section.hidden) {
-
-            document
-              .getElementById(
-                'search-input'
-              )
-              ?.focus();
+            const input = document.getElementById('search-input');
+            input?.focus();
+            if (input?.value.trim()) this.searchProducts(input.value);
+          } else {
+            this.hideSearchResults();
           }
         }
       );
@@ -757,9 +897,7 @@ renderProducts(products = this.products) {
         'input',
         event => {
 
-          this.searchProducts(
-            event.target.value
-          );
+          this.searchProducts(event.target.value);
 
         }
       );
@@ -857,43 +995,99 @@ renderProducts(products = this.products) {
   // =======================================================
 
   searchProducts(value) {
+    const input = document.getElementById('search-input');
+    const results = document.getElementById('search-results');
+    if (!input || !results) return;
 
-    const query =
-      String(value || '')
-        .trim()
-        .toLowerCase();
-
+    const query = this.normalizeSearchText(value);
     if (!query) {
-
-      this.renderProducts(
-        this.products
-      );
-
+      this.hideSearchResults();
       return;
     }
 
-    const filtered =
-      this.products.filter(
-        product => {
+    results.hidden = false;
+    input.setAttribute('aria-expanded', 'true');
 
-          const name =
-            String(
-              product.name || ''
-            ).toLowerCase();
+    if (!this.productsLoaded) {
+      results.innerHTML = `<p class="search-results-message" role="status">${this.translate('searchingProducts', 'جاري تحميل الأصناف للبحث...')}</p>`;
+      return;
+    }
 
-          const sku =
-            String(
-              product.sku || ''
-            ).toLowerCase();
+    if (this.productsLoadError) {
+      results.innerHTML = `<p class="search-results-message" role="status">${this.translate('searchProductsError', 'تعذر تحميل الأصناف. يرجى المحاولة لاحقًا.')}</p>`;
+      return;
+    }
 
-          return (
-            name.includes(query) ||
-            sku.includes(query)
-          );
-        }
-      );
+    const matches = this.products.filter(product => {
+      const name = this.normalizeSearchText(product.name);
+      const sku = this.normalizeSearchText(product.sku);
+      return name.includes(query) || sku.includes(query);
+    });
 
-    this.renderProducts(filtered);
+    if (matches.length === 0) {
+      results.innerHTML = `<p class="search-results-message" role="status">${this.translate('noSearchResults', 'لا توجد أصناف مطابقة')}</p>`;
+      return;
+    }
+
+    const relevance = product => {
+      const name = this.normalizeSearchText(product.name);
+      const sku = this.normalizeSearchText(product.sku);
+      if (name === query || sku === query) return 0;
+      if (name.startsWith(query) || sku.startsWith(query)) return 1;
+      return 2;
+    };
+
+    matches.sort((first, second) => relevance(first) - relevance(second));
+
+    const visibleMatches = matches.slice(0, 8);
+    results.innerHTML = visibleMatches.map(product => {
+      const image = product.image
+        ? `<img src="${this.escape(product.image)}" alt="" loading="lazy">`
+        : '<span aria-hidden="true">💊</span>';
+      const price = (Number(product.price) || 0).toFixed(2);
+
+      return `
+        <button
+          type="button"
+          class="search-result"
+          role="option"
+          data-search-product-id="${this.escape(product.id)}"
+        >
+          <span class="search-result-image">${image}</span>
+          <span class="search-result-copy">
+            <strong>${this.escape(product.name || this.translate('product', 'الصنف'))}</strong>
+            <small>${this.escape(product.sku || '')}</small>
+          </span>
+          <span class="search-result-price">${price} ${this.translate('currency', 'ج.م')}</span>
+        </button>
+      `;
+    }).join('') + (
+      matches.length > visibleMatches.length
+        ? `<p class="search-results-message">${this.translate('searchMoreResults', 'اكتبي المزيد لتصفية النتائج ({shown} من {total})', { shown: visibleMatches.length, total: matches.length })}</p>`
+        : ''
+    );
+  },
+
+  normalizeSearchText(value) {
+    return String(value || '')
+      .normalize('NFKC')
+      .toLowerCase()
+      .replace(/[\u064B-\u065F\u0670\u0640]/g, '')
+      .replace(/[أإآٱ]/g, 'ا')
+      .replace(/[ؤ]/g, 'و')
+      .replace(/[ئىي]/g, 'ي')
+      .replace(/ة/g, 'ه')
+      .replace(/\s+/g, ' ')
+      .trim();
+  },
+
+  hideSearchResults() {
+    const results = document.getElementById('search-results');
+    const input = document.getElementById('search-input');
+    if (!results || !input) return;
+
+    results.hidden = true;
+    input.setAttribute('aria-expanded', 'false');
   },
 
 
