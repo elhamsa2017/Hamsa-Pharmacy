@@ -33,10 +33,12 @@ const App = {
     });
 
     await this.loadCategories();
+    this.renderCategories();
+
+    if (!document.getElementById('products-container')) return;
+
     await this.loadProducts();
     await this.loadProductImages();
-
-    this.renderCategories();
 
     const categoryId =
       new URLSearchParams(window.location.search).get('category_id');
